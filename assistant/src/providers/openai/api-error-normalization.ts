@@ -6,6 +6,7 @@ import {
   INSUFFICIENT_CREDITS_PATTERNS,
   isChatTemplateFailureError,
   MODEL_NOT_FOUND_PATTERNS,
+  MONTHLY_CAP_PATTERNS,
   UNSUPPORTED_MODEL_ID_PATTERNS,
   VISION_NOT_SUPPORTED_PATTERNS,
 } from "../../util/provider-error-patterns.js";
@@ -113,6 +114,9 @@ export function deriveReason(
   // exhaustion; match its specific body code first so it isn't swallowed.
   if (DAILY_LIMIT_PATTERNS.some((re) => re.test(haystack))) {
     return "daily_limit_reached";
+  }
+  if (MONTHLY_CAP_PATTERNS.some((re) => re.test(haystack))) {
+    return "monthly_cap_reached";
   }
 
   if (

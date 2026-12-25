@@ -217,6 +217,15 @@ describe("AnthropicProvider — semantic reason stamping", () => {
       reason: "daily_limit_reached",
     },
     {
+      name: "monthly-cap body code → monthly_cap_reached (before insufficient_credits)",
+      error: new FakeAPIError(
+        402,
+        '{"code":"monthly_cap_reached","detail":"Monthly spending cap reached"}',
+        anthropicBody("invalid_request_error"),
+      ),
+      reason: "monthly_cap_reached",
+    },
+    {
       name: "5xx → server_error",
       error: new FakeAPIError(503, "internal", anthropicBody("api_error")),
       reason: "server_error",

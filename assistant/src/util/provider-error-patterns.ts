@@ -96,3 +96,8 @@ export const INSUFFICIENT_CREDITS_PATTERNS = [
 // credit-exhaustion prose above — both are 402s from the same proxy — so
 // classification sites must test this before INSUFFICIENT_CREDITS_PATTERNS.
 export const DAILY_LIMIT_PATTERNS = [/"code"\s*:\s*"daily_limit_reached"/i];
+
+// The same proxy's 402 for this assistant's own monthly spending cap, which
+// its owner sets. Not the organization's balance or daily limit: adding credits
+// does not help, so it must also be tested before INSUFFICIENT_CREDITS_PATTERNS.
+export const MONTHLY_CAP_PATTERNS = [/"code"\s*:\s*"monthly_cap_reached"/i];

@@ -659,6 +659,9 @@ function reasonToClassification(
       // own — the global routing map can lag per-connection platform-auth
       // routes and must not downgrade this to the generic billing surface.
       return dailyLimitClassification();
+    case "monthly_cap_reached":
+      // Authoritative on its own for the same reason as the daily limit.
+      return monthlyCapClassification();
     case "overloaded":
       return providerOverloadedClassification();
     case "server_error":
@@ -814,6 +817,19 @@ function dailyLimitClassification(): Omit<
       "You've hit your daily credit limit. Raise the limit in Billing settings to keep going today.",
     retryable: false,
     errorCategory: "daily_limit_reached",
+  };
+}
+
+function monthlyCapClassification(): Omit<
+  ClassifiedConversationError,
+  "debugDetails"
+> {
+  return {
+    code: "PROVIDER_BILLING",
+    userMessage:
+      "This assistant has reached its monthly spending cap. Raise the cap in its settings, or it will start again next month.",
+    retryable: false,
+    errorCategory: "monthly_cap_reached",
   };
 }
 

@@ -985,6 +985,19 @@ const DAILY_LIMIT_CLASSIFICATION = {
 const DAILY_LIMIT_ASSISTANT_REPLY =
   "I had to stop because you hit your daily credit limit. Raise the limit in Settings → Billing and we can pick up where we left off, or I can continue once it resets.";
 
+/** What `monthlyCapClassification` in conversation-error.ts answers. */
+const MONTHLY_CAP_CLASSIFICATION = {
+  code: "PROVIDER_BILLING",
+  userMessage:
+    "This assistant has reached its monthly spending cap. Raise the cap in its settings, or it will start again next month.",
+  retryable: false,
+  errorCategory: "monthly_cap_reached",
+};
+
+/** Mirrors `MONTHLY_CAP_REACHED_ASSISTANT_REPLY` in conversation-agent-loop.ts. */
+const MONTHLY_CAP_ASSISTANT_REPLY =
+  "I had to stop because I reached my monthly spending cap. Raise the cap in my settings and we can pick up where we left off, or I can continue next month.";
+
 type CompactionResult = Parameters<typeof applyCompactionResult>[1];
 
 function makeCompactionResult(
@@ -3794,6 +3807,39 @@ describe("session-agent-loop", () => {
         messageKind: "provider_error",
         providerErrorCode: "PROVIDER_BILLING",
         providerErrorCategory: "daily_limit_reached",
+      });
+    });
+
+    test("persists assistant-voice monthly-cap copy on a first-call rejection", async () => {
+      mockConversationErrorClassification = MONTHLY_CAP_CLASSIFICATION;
+
+      const ctx = makeCtx({
+        loopProvider: {
+          name: "mock-provider",
+          async sendMessage() {
+            throw new Error("Payment Required");
+          },
+        } as unknown as Provider,
+      });
+      await runAgentLoopImpl(ctx, "hello", "msg-1", () => {});
+
+      expect(addMessageMock).toHaveBeenCalledTimes(1);
+      const addCall = addMessageMock.mock.calls[0] as unknown as [
+        string,
+        string,
+        string,
+        { metadata?: Record<string, unknown> },
+      ];
+      expect(addCall[1]).toBe("assistant");
+      const persistedBlocks = JSON.parse(addCall[2]) as Array<{
+        type: string;
+        text: string;
+      }>;
+      expect(persistedBlocks[0]?.text).toBe(MONTHLY_CAP_ASSISTANT_REPLY);
+      expect(addCall[3]?.metadata).toMatchObject({
+        messageKind: "provider_error",
+        providerErrorCode: "PROVIDER_BILLING",
+        providerErrorCategory: "monthly_cap_reached",
       });
     });
 

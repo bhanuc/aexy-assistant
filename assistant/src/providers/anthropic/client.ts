@@ -7,6 +7,7 @@ import { getLogger } from "../../util/logger.js";
 import {
   DAILY_LIMIT_PATTERNS,
   INSUFFICIENT_CREDITS_PATTERNS,
+  MONTHLY_CAP_PATTERNS,
 } from "../../util/provider-error-patterns.js";
 import { extractRetryAfterMs } from "../../util/retry.js";
 import {
@@ -156,6 +157,9 @@ export function deriveAnthropicReason(
   // exhaustion; match its specific body code first so it isn't swallowed.
   if (DAILY_LIMIT_PATTERNS.some((re) => re.test(haystack))) {
     return "daily_limit_reached";
+  }
+  if (MONTHLY_CAP_PATTERNS.some((re) => re.test(haystack))) {
+    return "monthly_cap_reached";
   }
   if (
     status === 402 ||

@@ -1726,6 +1726,15 @@ describe("GeminiProvider", () => {
     ).toBe("daily_limit_reached");
   });
 
+  test("maps a monthly-cap 402 body code to monthly_cap_reached", async () => {
+    expect(
+      await reasonForApiError(
+        402,
+        '{"code":"monthly_cap_reached","detail":"Monthly spending cap reached"}',
+      ),
+    ).toBe("monthly_cap_reached");
+  });
+
   test("maps 404 / NOT_FOUND to model_not_found", async () => {
     expect(
       await reasonForApiError(404, "NOT_FOUND: model does not exist"),
