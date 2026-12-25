@@ -1375,6 +1375,27 @@ describe("classifyConversationError", () => {
       expect(result.retryable).toBe(false);
     });
 
+    it("classifies reason=monthly_cap_reached as monthly_cap_reached even when the routing map says user-key", () => {
+      // Per-connection platform-auth routes can leave the global routing map
+      // at user-key; the stamped reason comes only from the platform proxy's
+      // body code, so it must win regardless of the map.
+      providerRoutingSources.openai = "user-key";
+      const err = new ProviderError(
+        'OpenAI API error (402): {"code":"monthly_cap_reached","detail":"Monthly spending cap reached"}',
+        "openai",
+        402,
+        { reason: "monthly_cap_reached" },
+      );
+
+      const result = classifyConversationError(err, baseCtx);
+
+      expect(result.code).toBe("PROVIDER_BILLING");
+      expect(result.errorCategory).toBe("monthly_cap_reached");
+      expect(result.retryable).toBe(false);
+      expect(result.userMessage).toContain("monthly spending cap");
+      expect(result.userMessage).not.toContain("credit");
+    });
+
     it("keeps a plain managed-proxy 402 without the daily-limit code as credits_exhausted", () => {
       providerRoutingSources.openrouter = "managed-proxy";
       const err = new ProviderError(

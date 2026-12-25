@@ -9,7 +9,10 @@ import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "../../prompts/cache-boundary.js";
 import { isAbortReason } from "../../util/abort-reasons.js";
 import { ProviderError, type ProviderErrorReason } from "../../util/errors.js";
 import { getLogger } from "../../util/logger.js";
-import { DAILY_LIMIT_PATTERNS } from "../../util/provider-error-patterns.js";
+import {
+  DAILY_LIMIT_PATTERNS,
+  MONTHLY_CAP_PATTERNS,
+} from "../../util/provider-error-patterns.js";
 import {
   clampProviderString,
   keepFileAsWorkspaceRef,
@@ -306,6 +309,9 @@ export function deriveGeminiReason(error: ApiError): ProviderErrorReason {
   // before the status branches so it isn't classified as a generic 4xx.
   if (DAILY_LIMIT_PATTERNS.some((re) => re.test(message))) {
     return "daily_limit_reached";
+  }
+  if (MONTHLY_CAP_PATTERNS.some((re) => re.test(message))) {
+    return "monthly_cap_reached";
   }
   if (status === 401 || hasName("UNAUTHENTICATED")) {
     return "invalid_credentials";
@@ -649,7 +655,7 @@ export class GeminiProvider implements Provider {
           error.status,
           // Skip reason on caller-abort: abortReason already carries the intent
           // and short-circuits classification/retry (mirrors the Anthropic client).
-        abortReason
+          abortReason
             ? { abortReason, rawRequest: inspectableRequest }
             : {
                 reason: deriveGeminiReason(error),

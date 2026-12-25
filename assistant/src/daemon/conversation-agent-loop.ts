@@ -204,6 +204,13 @@ const DAILY_LIMIT_REACHED_ASSISTANT_REPLY =
   "I had to stop because you hit your daily credit limit. Raise the limit in Settings → Billing and we can pick up where we left off, or I can continue once it resets.";
 
 /**
+ * The same, for this assistant's own monthly spending cap
+ * (`monthlyCapClassification`).
+ */
+const MONTHLY_CAP_REACHED_ASSISTANT_REPLY =
+  "I had to stop because I reached my monthly spending cap. Raise the cap in my settings and we can pick up where we left off, or I can continue next month.";
+
+/**
  * The assistant-voice text a managed-billing failure persists in place of the
  * classification's own `userMessage`, or `null` when the classification copy is
  * already right for a transcript row.
@@ -220,6 +227,8 @@ function managedBillingAssistantReply(
       return OUT_OF_CREDITS_ASSISTANT_REPLY;
     case "daily_limit_reached":
       return DAILY_LIMIT_REACHED_ASSISTANT_REPLY;
+    case "monthly_cap_reached":
+      return MONTHLY_CAP_REACHED_ASSISTANT_REPLY;
     default:
       return null;
   }
